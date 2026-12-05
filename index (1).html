@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}</style>
+<title>CineMyanmar Movies</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: sticky tab bar, featured banner, poster grid */
+:root{--bg:#eef1f8;--card:#fff;--fg:#141a33;--mute:#59607d;--acc:#2f47d6;--on:#fff;--gold:#8a5a00;--line:#d5dae9;--d:'Oswald',sans-serif;--b:'Inter','Noto Sans Myanmar',sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1022;--card:#171d38;--fg:#eceefa;--mute:#a0a7c8;--acc:#8fa0ff;--on:#0c1022;--gold:#ffc857;--line:#2a3156;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0c1022;--card:#171d38;--fg:#eceefa;--mute:#a0a7c8;--acc:#8fa0ff;--on:#0c1022;--gold:#ffc857;--line:#2a3156;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:15px/1.7 var(--b)}
+*{box-sizing:border-box}
+.w{max-width:1080px;margin:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.top{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding-block:10px}
+h1,h2,h3{font-family:var(--d),var(--b);margin:0;line-height:1.5}
+input,select,button{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 12px}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:8px}
+nav button,.on{white-space:nowrap}
+button.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+main{padding-block:20px}
+.hero,.poster{background:linear-gradient(150deg,hsl(var(--h) 60% 35%),hsl(calc(var(--h) + 60) 55% 12%));color:#fff}
+.hero{border-radius:12px;padding:36px 24px;margin-bottom:24px}
+.hero h2{font-size:2.2rem}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;margin:12px 0 28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;padding:0;text-align:left}
+.poster{aspect-ratio:2/3;display:flex;align-items:flex-end;padding:12px;font:600 1.35rem/1.4 var(--d),var(--b)}
+.info{padding:8px 12px;color:var(--mute);font-size:13px}
+.info b{color:var(--gold)}
+dialog{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;width:min(460px,calc(100% - 32px));padding:20px}
+dialog::backdrop{background:#000a}
+.empty{color:var(--mute);padding:32px 0}
+footer{color:var(--mute);border-top:1px solid var(--line);padding-block:16px}
+:root:root[data-skin=light]{--bg:#eef1f8;--card:#fff;--fg:#141a33;--mute:#59607d;--acc:#2f47d6;--on:#fff;--gold:#8a5a00;--line:#d5dae9;color-scheme:light}
+:root:root[data-skin=dark]{--bg:#0c1022;--card:#171d38;--fg:#eceefa;--mute:#a0a7c8;--acc:#8fa0ff;--on:#0c1022;--gold:#ffc857;--line:#2a3156;color-scheme:dark}
+:root:root[data-skin=grey]{--bg:#3a3d42;--card:#484c52;--fg:#f2f3f5;--mute:#c6c9ce;--acc:#b9ccff;--on:#1c1f24;--gold:#ffd37a;--line:#5d6168;color-scheme:dark}
+:root:root[data-skin=blue]{--bg:#dcebfa;--card:#f0f7ff;--fg:#17324d;--mute:#47627e;--acc:#2f6ea8;--on:#fff;--gold:#855400;--line:#b9d2ea;color-scheme:light}
+:root:root[data-skin=pink]{--bg:#fde8f0;--card:#fff5f9;--fg:#4a1830;--mute:#7d4a62;--acc:#b8356b;--on:#fff;--gold:#855400;--line:#f2c4d8;color-scheme:light}
+nav{flex-wrap:wrap}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0;max-width:520px}
+.box input,textarea{width:100%;margin-bottom:8px}
+textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;600&family=Noto+Sans+Myanmar:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+<header><div class="w"><div class="top"><h1>🎬 CineMyanmar</h1><input id="q" type="search" placeholder="Search by name or year..." aria-label="Search"></div><nav id="nav"></nav></div></header>
+<main class="w" id="app"></main>
+<footer class="w">This is a sample website. All titles and details are fictional.</footer>
+<dialog id="dlg"></dialog>
+<script>
+// title, type, genre, year, rating, description
+const M=[
+["Golden River","Movie","Drama",2025,8.4,"The story of a family in a small riverside village."],
+["Night Courier","Movie","Action",2026,7.8,"A driver has a single night to deliver one parcel."],
+["Moon Station","Series","Sci-Fi",2026,8.9,"A crew on a lunar base loses all contact."],
+["Tea Shop Tales","Series","Comedy",2024,8.1,"Funny everyday life at a local tea shop."],
+["The Old House","Movie","Horror",2023,6.9,"A secret hides inside an inherited old house."],
+["Monsoon Letters","Movie","Romance",2025,7.6,"Old letters arrive during the rainy season."],
+["Little Kite","Movie","Animation",2024,8.2,"A little kite's journey around the world."],
+["Cold Evidence","Series","Thriller",2025,8.6,"A closed case is opened again."],
+["Iron Valley","Movie","Action",2024,7.2,"The people who defend a town in a mountain valley."],
+["Paper Stars","Series","Drama",2026,7.9,"The dreams of four art students."],
+].map((a,i)=>({id:i,t:a[0],k:a[1],g:a[2],y:a[3],r:a[4],d:a[5],h:(i*47+200)%360}));
+const TABS={home:"Home",movies:"Movies",series:"Series",genres:"Genres",top:"Top Rated",pick:"Pick For Me",set:"Settings"};
+let tab="home",genre="All",sort="new",ask="",kind="All",picked=null,note="";
+const read=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const save=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
+let lang=read("lang")||"en",skin=read("skin")||"auto",user=read("user")||"";
+const tr=(en,my)=>lang=="my"?my:en;
+const MY=["မြစ်ကမ်းဘေး ရွာလေးက မိသားစုတစ်စုရဲ့ ဇာတ်လမ်း။","တစ်ညတည်းနဲ့ ပါဆယ်ထုပ်ကို ပို့ရမယ့် ယာဉ်မောင်း။","လပေါ်စခန်းမှာ အဆက်အသွယ် ပြတ်သွားတဲ့ အဖွဲ့။","လက်ဖက်ရည်ဆိုင်က ရယ်စရာ နေ့စဉ်ဘဝများ။","အမွေရတဲ့ အိမ်ဟောင်းထဲက လျှို့ဝှက်ချက်။","မိုးရာသီမှာ ရောက်လာတဲ့ စာဟောင်းများ။","စွန်လေးတစ်ခုရဲ့ ကမ္ဘာပတ် ခရီး။","ပိတ်သိမ်းထားတဲ့ အမှုဟောင်းကို ပြန်ဖွင့်ခြင်း။","တောင်ကြားမြို့ကို ကာကွယ်ကြသူများ။","အနုပညာကျောင်းသား လေးဦးရဲ့ အိပ်မက်။"];
+const desc=m=>lang=="my"?MY[m.id]||m.d:m.d;
+const KEY={Drama:"မိသားစု ဘဝ ငို ဝမ်းနည်း ခံစား အိပ်မက် ကျောင်း drama family sad",Action:"တိုက် ခိုက် ပစ် ကား မောင်း စွန့်စား သူရဲကောင်း စစ် action fight",
+"Sci-Fi":"အာကာသ လပေါ် ကြယ် သိပ္ပံ စက်ရုပ် အနာဂတ် space sci",Comedy:"ရယ် ဟာသ ပျော် လက်ဖက်ရည် comedy funny",Horror:"သရဲ ကြောက် တစ္ဆေ အိမ်ဟောင်း ခြောက် horror ghost",
+Romance:"အချစ် ချစ် လွမ်း မိုး စာ romance love",Animation:"ကာတွန်း ကလေး စွန် animation cartoon kid",Thriller:"လျှို့ဝှက် အမှု ရဲ စုံထောက် လူသတ် သည်းထိတ် thriller crime"};
+function pick(){
+ const q=ask.trim().toLowerCase();
+ if(!q){picked=null;note=tr("Type a few words first.","စာအနည်းငယ် အရင်ရိုက်ပါ။");return}
+ const pool=M.filter(m=>kind=="All"||m.k==kind);
+ const score=m=>KEY[m.g].split(" ").filter(w=>q.includes(w)).length+(MY[m.id]||"").split(/[ ။]+/).filter(w=>w.length>2&&q.includes(w)).length+(q.includes(m.t.toLowerCase())?9:0);
+ const max=Math.max(...pool.map(score));
+ let c=max?pool.filter(m=>score(m)==max):pool;
+ if(c.length>1&&picked!=null)c=c.filter(m=>m.id!=picked);
+ picked=c[Math.floor(Math.random()*c.length)].id;
+ note=max?tr("This matches your description:","သင်ရေးထားတာနဲ့ ကိုက်ညီတာ -"):tr("No close match, so here is a random one:","တိုက်ရိုက်ကိုက်တာ မတွေ့လို့ ကျပန်းရွေးပေးပါတယ် -");
+}
+const opts=(attr,cur,list)=>`<div class="chips">${list.map(o=>`<button data-${attr}="${o[0]}" class="${cur==o[0]?"on":""}">${o[1]}</button>`).join("")}</div>`;
+const pickPage=()=>`<h2>Pick For Me</h2><div class="box"><p>${tr("Describe what you want to watch, in Burmese or English.","ကြည့်ချင်တဲ့ ပုံစံကို မြန်မာလို အနည်းငယ် ရေးပါ။ ကားနာမည် မသိလည်း ရပါတယ်။")}</p><textarea id="ask" rows="3" placeholder="ဥပမာ - သရဲကား ကြောက်စရာလေး"></textarea>${opts("kind",kind,[["All","All"],["Movie","Movies"],["Series","Series"]])}<button class="on" data-pick>${tr("Pick one","ရွေးပေးပါ")}</button></div><p>${note}</p>${picked!=null?grid([M[picked]]):""}`;
+const setPage=()=>`<h2>Settings</h2><div class="box"><h3>Account</h3>${user?`<p>${tr("Signed in as","ဝင်ထားသူ")}: <b id="who"></b></p><button data-out>Logout</button>`:`<p>${tr("Demo profile, saved only in this browser. No password needed.","နမူနာ profile ဖြစ်ပြီး ဒီ browser ထဲမှာပဲ သိမ်းပါတယ်။ Password မလိုပါ။")}</p><input id="name" maxlength="30" placeholder="${tr("Your name","သင့်နာမည်")}" aria-label="Name"><button class="on" data-in>${tr("Create account","Account ဖွင့်ရန်")}</button>`}</div><div class="box"><h3>Language</h3>${opts("lang",lang,[["en","English"],["my","မြန်မာ"]])}</div><div class="box"><h3>Theme</h3>${opts("skin",skin,[["auto","Auto"],["light","Light"],["dark","Dark"],["grey","Grey"],["blue","Soft Blue"],["pink","Pink"]])}</div>`;
+const applySkin=()=>skin=="auto"?document.documentElement.removeAttribute("data-skin"):document.documentElement.setAttribute("data-skin",skin);
+const $=s=>document.querySelector(s);
+const out=M.filter(m=>m.r);
+const card=m=>`<button class="card" data-id="${m.id}"><div class="poster" style="--h:${m.h}">${m.t}</div><div class="info">${m.r?`<b>★ ${m.r}</b>`:"<b>Coming soon</b>"} · ${m.y}<br>${m.k} · ${m.g}</div></button>`;
+const grid=(a,e="No titles found.")=>a.length?`<div class="grid">${a.map(card).join("")}</div>`:`<p class="empty">${e}</p>`;
+const order=a=>[...a].sort((x,y)=>sort=="rate"?y.r-x.r:sort=="az"?x.t.localeCompare(y.t):y.y-x.y);
+const sorter=()=>`<select id="sort" aria-label="Sort">${[["new","Newest"],["rate","Highest Rated"],["az","A – Z"]].map(o=>`<option value="${o[0]}" ${sort==o[0]?"selected":""}>${o[1]}</option>`).join("")}</select>`;
+const best=()=>[...out].sort((a,b)=>b.r-a.r);
+function render(){
+ $("#nav").innerHTML=Object.entries(TABS).map(([k,v])=>`<button data-tab="${k}" class="${k==tab?"on":""}">${v}</button>`).join("");
+ const q=$("#q").value.trim().toLowerCase();let h="";
+ if(q)h=`<h2>Search Results</h2>`+grid(M.filter(m=>(m.t+" "+m.g+" "+m.k+" "+m.y).toLowerCase().includes(q)));
+ else if(tab=="home"){const f=best()[0];h=`<section class="hero" style="--h:${f.h}"><div>${tr("Featured","အထူးအကြံပြု")} · ★ ${f.r}</div><h2>${f.t}</h2><p>${desc(f)}</p><button data-id="${f.id}">${tr("View Details","အသေးစိတ်ကြည့်ရန်")}</button></section><h2>${tr("Latest Releases","နောက်ဆုံးထွက်များ")}</h2>${grid(out.filter(m=>m.y>=2025))}<h2>${tr("Highest Rated","Rating အမြင့်ဆုံး")}</h2>${grid(best().slice(0,5))}`}
+ else if(tab=="movies"||tab=="series")h=`<h2>${TABS[tab]}</h2><div class="chips">${sorter()}</div>`+grid(order(out.filter(m=>m.k==(tab=="movies"?"Movie":"Series"))));
+ else if(tab=="genres")h=`<h2>Genres</h2><div class="chips">${["All",...new Set(M.map(m=>m.g))].map(g=>`<button data-g="${g}" class="${g==genre?"on":""}">${g}</button>`).join("")}</div>`+grid(M.filter(m=>genre=="All"||m.g==genre));
+ else h=`<h2>Top Rated</h2>`+grid(best().slice(0,8));
+ if(!q&&tab=="pick")h=pickPage();
+ if(!q&&tab=="set")h=setPage();
+ $("#app").innerHTML=h;
+ if($("#who"))$("#who").textContent=user;
+ if($("#ask"))$("#ask").value=ask;
+}
+function open_(id){const m=M[id];$("#dlg").innerHTML=`<h2>${m.t}</h2><p>${m.k} · ${m.g} · ${m.y} · ${m.r?"★ "+m.r:"Coming soon"}</p><p>${desc(m)}</p><div class="chips"><button data-x>${tr("Close","ပိတ်ရန်")}</button></div>`;if(!$("#dlg").open)$("#dlg").showModal()}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.tab){tab=d.tab;$("#q").value="";render();scrollTo(0,0)}
+ else if(d.g){genre=d.g;render()}
+ else if(d.id)open_(+d.id);
+ else if("x"in d)$("#dlg").close();
+ else if(d.kind){kind=d.kind;picked=null;note="";render()}
+ else if("pick"in d){pick();render()}
+ else if("in"in d){const n=$("#name").value.trim();if(!n){$("#name").focus();return}user=n;save("user",n);render()}
+ else if("out"in d){user="";save("user","");render()}
+ else if(d.lang){lang=d.lang;save("lang",lang);note="";picked=null;render()}
+ else if(d.skin){skin=d.skin;save("skin",skin);applySkin();render()}});
+document.addEventListener("change",e=>{if(e.target.id=="sort"){sort=e.target.value;render()}});
+$("#q").addEventListener("input",render);
+document.addEventListener("input",e=>{if(e.target.id=="ask")ask=e.target.value});
+applySkin();
+render();
+</script>
+</body>
+</html>
